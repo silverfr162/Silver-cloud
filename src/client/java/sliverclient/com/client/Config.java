@@ -21,8 +21,16 @@ public class Config {
 	public java.util.List<Waypoint> waypoints = new java.util.ArrayList<>();
 	public record Waypoint(String dimension, int x, int y, int z) { }
 
-	public static final String[] THEME_NAMES = {"Silver", "Midnight Blue", "Emerald", "Crimson", "Violet"};
-	private static final int[] THEMES = {0xFF8A95A5, 0xFF3D6BE0, 0xFF2FA66A, 0xFFC0394B, 0xFF8454D6};
+	public static final String[] THEME_NAMES = {"Silver", "Midnight Blue", "Emerald", "Crimson", "Violet", "Gold", "Sakura", "Ocean"};
+	private static final int[] THEMES = {0xFF8A95A5, 0xFF3D6BE0, 0xFF2FA66A, 0xFFC0394B, 0xFF8454D6, 0xFFD4A22C, 0xFFE06A9F, 0xFF1FA7B8};
+	/** A darker or lighter version of the theme colour, with the given alpha. */
+	public static int shade(float f, int alpha) {
+		int c = accent();
+		int r = Math.min(255, (int) (((c >> 16) & 255) * f));
+		int g = Math.min(255, (int) (((c >> 8) & 255) * f));
+		int b = Math.min(255, (int) ((c & 255) * f));
+		return alpha << 24 | r << 16 | g << 8 | b;
+	}
 	public static int accent() { return THEMES[Math.floorMod(INSTANCE.theme, THEMES.length)]; }
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

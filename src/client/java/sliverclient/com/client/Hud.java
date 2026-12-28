@@ -40,7 +40,7 @@ public class Hud {
 	private static void text(GuiGraphics g, String s, int x, int y) {
 		var font = Minecraft.getInstance().font;
 		g.fill(x - 2, y - 2, x + font.width(s) + 2, y + 10, 0x90000000);
-		g.drawString(font, s, x, y, 0xFFE0E6EE, true);
+		g.drawString(font, s, x, y, Config.shade(1.5F, 0xFF), true);
 	}
 
 	private static void key(GuiGraphics g, String label, boolean down, int x, int y, int w) {
