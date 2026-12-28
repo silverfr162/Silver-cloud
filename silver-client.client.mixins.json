@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "sliverclient.com.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"ZoomMixin",
+		"TurnMixin",
+		"CameraMixin",
+		"LoadingMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
