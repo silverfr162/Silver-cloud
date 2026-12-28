@@ -1,0 +1,38 @@
+{
+	"schemaVersion": 1,
+	"id": "silver-client",
+	"version": "${version}",
+	"name": "Silver Client",
+	"description": "HUD mods, zoom and a resource pack manager in one menu.",
+	"authors": [
+		"Me!"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/silver-client/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"sliverclient.com.SilverClient"
+		],
+		"client": [
+			"sliverclient.com.client.SilverClientClient"
+		]
+	},
+	"mixins": [
+		"silver-client.mixins.json",
+		{
+			"config": "silver-client.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}
