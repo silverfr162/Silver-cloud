@@ -35,6 +35,15 @@ public class MenuScreen extends Screen {
 	private String dragging;
 	private int dragX, dragY;
 
+	private static String startQuery = "";
+
+	/** Opens the menu on a chosen tab, optionally already searched. */
+	public static MenuScreen at(int startTab, String query) {
+		tab = startTab;
+		startQuery = query;
+		return new MenuScreen();
+	}
+
 	public MenuScreen() {
 		super(Component.literal("Silver Client"));
 	}
@@ -60,6 +69,8 @@ public class MenuScreen extends Screen {
 			refreshed = 0;
 		});
 		search.visible = tab != EDIT_HUD;
+		search.setValue(startQuery);
+		startQuery = "";
 		addRenderableWidget(search);
 		refreshed = 0;
 	}
@@ -115,7 +126,8 @@ public class MenuScreen extends Screen {
 			}
 		} else if (tab == SHADERS) {
 			if (!FabricLoader.getInstance().isModLoaded("iris")) {
-				list.add(new Row("Install Iris to use shaders", "", () -> { }));
+				list.add(new Row(Downloads.STATUS.getOrDefault("iris-mods", "Click to install Iris + Sodium"), "",
+						Downloads::installShaderMods));
 			} else {
 				String current = Shaders.current();
 				list.add(new Row("No shaders", current == null ? "ON" : "OFF", () -> Shaders.apply(null)));
