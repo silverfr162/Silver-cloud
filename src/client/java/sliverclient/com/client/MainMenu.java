@@ -13,7 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public class MainMenu extends Screen {
-	private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Silver Client", "Screenshots", "Options", "Quit Game"};
+	private static final String[] LABELS = {"Singleplayer", "Multiplayer", "Mods & Cosmetics", "Screenshots", "Options", "Quit Game"};
 	private final float[] hover = new float[LABELS.length];
 	private final long opened = System.currentTimeMillis();
 
@@ -21,39 +21,65 @@ public class MainMenu extends Screen {
 		super(Component.literal("Silver Client"));
 	}
 
-	private int buttonY(int i) { return height / 2 - 55 + i * 24; }
+	// the column of buttons is centred; Quit Game sits a little lower
+	private int buttonW(int i) { return i == 5 ? 100 : 160; }
+	private int buttonX(int i) { return (width - buttonW(i)) / 2; }
+	private int buttonY(int i) { return height / 2 - 48 + i * 23 + (i == 5 ? 10 : 0); }
 
 	private int buttonAt(double mx, double my) {
 		for (int i = 0; i < LABELS.length; i++) {
-			if (mx >= 20 && mx < 160 && my >= buttonY(i) && my < buttonY(i) + 20) return i;
+			if (mx >= buttonX(i) && mx < buttonX(i) + buttonW(i) && my >= buttonY(i) && my < buttonY(i) + 20) return i;
 		}
 		return -1;
 	}
 
+	/** Silver Client emblem: a diamond with a cut centre. */
+	private void emblem(GuiGraphics g, int cx, int cy) {
+		for (int row = -10; row <= 10; row++) {
+			int half = 10 - Math.abs(row);
+			g.fill(cx - half, cy + row, cx + half + 1, cy + row + 1, Config.shade(row < 0 ? 1.6F : 1.1F, 0xFF));
+		}
+		for (int row = -4; row <= 4; row++) {
+			int half = 4 - Math.abs(row);
+			g.fill(cx - half, cy + row, cx + half + 1, cy + row + 1, 0xFF14161B);
+		}
+	}
+
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
-		// the moving panorama is already drawn behind this
-		g.fill(0, 0, 180, height, Config.shade(0.12F, 0xD8));
-		g.fill(180, 0, 181, height, Config.accent());
+		// dim the whole panorama
+		g.fillGradient(0, 0, width, height, 0x90000000, 0xD0000000);
 
+		int logoY = height / 2 - 76;
+		int titleW = font.width("SILVER CLIENT") * 3 / 2;
+		int logoX = (width - (titleW + 30)) / 2;
+		emblem(g, logoX + 10, logoY);
 		g.pose().pushMatrix();
-		g.pose().translate(20F, height / 2F - 96);
-		g.pose().scale(2.4F, 2.4F);
-		g.drawString(font, "SILVER", 0, 0, Config.shade(1.6F, 0xFF), true);
+		g.pose().translate(logoX + 30F, logoY - 6F);
+		g.pose().scale(1.5F, 1.5F);
+		g.drawString(font, "SILVER CLIENT", 0, 0, 0xFFFFFFFF, true);
 		g.pose().popMatrix();
-		g.drawString(font, "C L I E N T", 21, height / 2 - 72, 0xFF9AA0AA, false);
 
 		int hovered = buttonAt(mouseX, mouseY);
 		for (int i = 0; i < LABELS.length; i++) {
-			// buttons slide in one after another
-			float in = Ui.ease(opened + i * 60L, 350);
-			if (System.currentTimeMillis() < opened + i * 60L) in = 0F;
+			long start = opened + i * 60L;
+			float in = System.currentTimeMillis() < start ? 0F : Ui.ease(start, 350);
 			hover[i] += ((i == hovered ? 1F : 0F) - hover[i]) * 0.25F;
-			int x = (int) (-150 + 170 * in) + (int) (hover[i] * 6);
-			Ui.round(g, x, buttonY(i), 140, 20, Ui.mix(Config.shade(0.3F, 0xE0), Config.accent(), hover[i]));
-			g.drawString(font, LABELS[i], x + 10, buttonY(i) + 6, 0xFFFFFFFF, false);
+			int y = buttonY(i) + (int) ((1F - in) * 14);
+			int grow = (int) (hover[i] * 3);
+			if (in > 0F) {
+				Ui.round(g, buttonX(i) - grow, y, buttonW(i) + grow * 2, 20, Ui.mix(0xD816181D, Config.accent(), hover[i]));
+				g.drawCenteredString(font, LABELS[i], width / 2, y + 6, 0xFFFFFFFF);
+			}
 		}
-		g.drawString(font, "Silver Client 1.0.0  |  Minecraft 1.21.11", 186, height - 12, 0xFFDDDDDD, true);
+
+		// player name, top right
+		String name = minecraft.getUser().getName();
+		int pillW = font.width(name) + 20;
+		Ui.round(g, width - pillW - 8, 8, pillW, 18, 0xD816181D);
+		g.drawString(font, name, width - pillW + 2, 13, 0xFFFFFFFF, false);
+
+		g.drawCenteredString(font, "Silver Client 1.0.0  |  Minecraft 1.21.11", width / 2, height - 12, 0xFF9AA0AA);
 	}
 
 	@Override
