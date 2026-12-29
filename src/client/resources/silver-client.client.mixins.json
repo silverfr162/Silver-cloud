@@ -5,7 +5,8 @@
 	"client": [
 		"ZoomMixin",
 		"TurnMixin",
-		"CameraMixin"
+		"CameraMixin",
+		"LoadingMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
